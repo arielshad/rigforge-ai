@@ -29,7 +29,7 @@ surfaces; multi-asset batch UI; hosted service.
 | Part | A set of faces that moves as one rigid body |
 | Role | Semantic type of a part: `body`, `wheel`, `rotor`, `turret`, `barrel`, `track`, `door`, `landing_gear`, `hatch`, `other` |
 | Joint | How a part moves relative to its parent: `fixed`, `revolute` (limited), `continuous`, `prismatic` |
-| Canonical frame | Blender scene in metres, +Z up, asset forward = -Y, standing on Z = 0, centred on X = 0 |
+| Canonical frame | Blender scene in metres, +Z up, asset forward = -Y, standing on Z = 0, bounding box centred on X = 0 and Y = 0. The asset's own left is +X (Blender's `.L` convention for an asset facing -Y) |
 | Manifest | `asset.json`, the single record of everything the pipeline knows about the asset |
 | Fixture | A procedurally generated test asset with exact ground truth |
 | Benchmark | The 30 real generated assets with human-annotated ground truth |
@@ -114,7 +114,7 @@ Priority: **M** must (MVP), **S** should, **C** could.
 | FR-42 | The pipeline completes with `--no-vlm` and no network access, using heuristic fallbacks. | M |
 | FR-43 | VLM access goes through one provider-agnostic interface with a per-asset call and cost cap; exceeding the cap falls back to heuristics and is reported. | M |
 | FR-44 | Produce `report.json` (schema-validated) and `report.md` for every run, including failed runs. | M |
-| FR-45 | Report contains per-check status `PASS`/`WARN`/`FAIL`, a 0-100 score, the tier and source (heuristic/VLM) of each decision, and overall status `READY`, `NEEDS_REVIEW` or `FAILED`. | M |
+| FR-45 | Report contains per-check status `PASS`/`WARN`/`FAIL`, a 0-100 score, the tier and source (heuristic/VLM) of each decision, and overall status `READY`, `NEEDS_REVIEW` or `FAILED` (`INCOMPLETE` when `--to-stage` stopped a run whose gates all passed; exit code 0). | M |
 | FR-46 | Blender add-on exposes "Run pipeline", "Run stage" and the report, calling the same library as the CLI. | S |
 | FR-47 | `rigforge eval <benchmark-dir>` computes the metrics of section 6 over a set of assets and writes a summary table. | M |
 
@@ -219,7 +219,7 @@ Responses must validate against `schema`; an invalid response counts as a failed
 | G2 | Lowest vertex at Z = 0 within tolerance; length matches target; symmetry score above threshold |
 | G3 | Part count within the family's expected range; every face in exactly one part; no part below minimum area; parts closed after capping |
 | G4 | Names unique and match the naming regex; required roles for the family present; left/right counts balanced |
-| G5 | Every moving part has pivot, axis, joint; pivot inside the part's bounding box (inflated 10%); paired parts' pivots mirror across X within tolerance |
+| G5 | Every moving part has pivot, axis, joint; pivot inside the part's bounding box (inflated 10%); paired parts' pivots mirror across X within tolerance; joint axis within 5 deg of its role's direction (wheel X, rotor/turret/door Z, barrel X) |
 | G6 | One armature; bone set equals moving-part set + `root`; every vertex weight = 1.0 on one bone; wheel bones parented to `root` |
 | G7 | Collision exists for body and each moving part; each `UCX_` hull is convex; wheel radius within 5% of the visual radius |
 | G8 | Required clips present; loop clips start and end in equivalent poses; no keys on `root` |

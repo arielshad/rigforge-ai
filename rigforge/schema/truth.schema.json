@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/arielshad/rigforge-ai/schema/truth-0.1.json",
+  "title": "Ground truth for a fixture or annotated benchmark asset (truth.json)",
+  "type": "object",
+  "required": ["schema_version", "asset", "family", "length_m", "noise_matrix", "parts", "clips", "expected"],
+  "additionalProperties": false,
+  "$defs": {
+    "vec3": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+    "region": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["type", "center", "axis", "radius", "half_length"],
+          "additionalProperties": false,
+          "properties": {
+            "type": {"const": "cylinder"},
+            "center": {"$ref": "#/$defs/vec3"},
+            "axis": {"$ref": "#/$defs/vec3"},
+            "radius": {"type": "number", "exclusiveMinimum": 0},
+            "half_length": {"type": "number", "exclusiveMinimum": 0}
+          }
+        },
+        {
+          "type": "object",
+          "required": ["type", "min", "max"],
+          "additionalProperties": false,
+          "properties": {
+            "type": {"const": "box"},
+            "min": {"$ref": "#/$defs/vec3"},
+            "max": {"$ref": "#/$defs/vec3"}
+          }
+        }
+      ]
+    }
+  },
+  "properties": {
+    "schema_version": {"const": "0.1"},
+    "fixture": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {"type": "string"},
+        "variant": {"type": "string"},
+        "seed": {"type": "integer"},
+        "format": {"type": "string"},
+        "options": {"type": "object"}
+      }
+    },
+    "asset": {"type": "string"},
+    "family": {"enum": ["wheeled", "rotor", "tracked", "unknown"]},
+    "length_m": {"type": "number", "exclusiveMinimum": 0},
+    "noise_matrix": {"type": "array", "items": {"type": "array", "items": {"type": "number"}, "minItems": 4, "maxItems": 4}, "minItems": 4, "maxItems": 4},
+    "parts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "role", "moving", "bone", "parent_bone", "region", "area"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {"type": "string"},
+          "role": {"type": "string"},
+          "moving": {"type": "boolean"},
+          "bone": {"type": "string"},
+          "parent_bone": {"type": ["string", "null"]},
+          "region": {"$ref": "#/$defs/region"},
+          "area": {"type": "number", "minimum": 0},
+          "joint": {
+            "type": ["object", "null"],
+            "required": ["type", "pivot", "axis", "limits"],
+            "additionalProperties": false,
+            "properties": {
+              "type": {"enum": ["revolute", "continuous", "prismatic"]},
+              "pivot": {"$ref": "#/$defs/vec3"},
+              "axis": {"$ref": "#/$defs/vec3"},
+              "limits": {"type": ["array", "null"]}
+            }
+          },
+          "motion": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["clip", "frame", "axis", "angle_deg"],
+              "additionalProperties": false,
+              "properties": {
+                "clip": {"type": "string"},
+                "frame": {"type": "integer"},
+                "axis": {"$ref": "#/$defs/vec3"},
+                "angle_deg": {"type": "number"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "clips": {"type": "array", "items": {"type": "string"}},
+    "vertices_file": {"type": "string", "description": "NumPy .npy of the asset's vertices in the canonical frame"},
+    "expected": {
+      "type": "object",
+      "required": ["status", "exit_code"],
+      "additionalProperties": false,
+      "properties": {
+        "status": {"enum": ["READY", "NEEDS_REVIEW", "FAILED"]},
+        "exit_code": {"enum": [0, 1, 2]},
+        "failed_gate": {"type": ["string", "null"]},
+        "heading_decided_by": {"type": "string"}
+      }
+    }
+  }
+}

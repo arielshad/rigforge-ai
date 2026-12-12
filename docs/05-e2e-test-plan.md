@@ -123,3 +123,49 @@ S1 is the class the whole plan is organised to prevent: a false `READY` is worse
 | E2E-15, 16 | FR-35, verification principle 2 |
 | E2E-17, 18 | QM-4, 5, 8 on real data |
 | E2E-19 | FR-46 |
+
+## 8. Implementation status
+
+**Date:** 12 December 2026. Tier A is implemented and passes on Linux (`bpy` 5.3.1, Python 3.13).
+Tier B and Tier C are not implemented.
+
+| Piece | Location |
+|---|---|
+| Scenarios | `tests/e2e/test_tier_a.py` |
+| Independent verifier (no `rigforge` import) | `tests/e2e/verify_outputs.py` |
+| P1-P5 helper, CLI driver | `tests/e2e/harness.py` |
+| Fixture generators with ground truth (car, 6-wheel truck, quadcopter, hexacopter, tank; `clean`/`joined`/`fused`/`noisy`; doors; ambiguous heading) and negative fixtures | `tests/fixtures/generate.py` |
+| VLM cassettes | `tests/cassettes/` |
+| Gate mutation tests (section 6 of the verification plan) | `tests/stage/test_gate_mutations.py` |
+| Tier B placeholder (fails loudly when `--ue-root` is given) | `tests/e2e/test_tier_b.py` |
+
+| Scenario | State | Notes |
+|---|---|---|
+| E2E-01 | Pass | |
+| E2E-02 | Pass | Manifests compared with a 0.1 mm / 1e-5 relative tolerance: OBJ stores 6 decimals, so bit-equality across formats is impossible. Same-input determinism is exact (E2E-10) |
+| E2E-03 | Pass | Seeds 0-4; Tier 0 fails G3, the runner retries with Tier 1 |
+| E2E-06a, E2E-07a | Pass | |
+| E2E-08 | Pass | "Random pose" = random yaw, unit scale, offset, vertex jitter. Up is taken from the importer; a wrong up axis is not handled |
+| E2E-09 | Pass | All 8 negatives. Blender's importers silently replace NaN with 0, so S0 scans raw GLB/OBJ positions before importing |
+| E2E-10, E2E-12, E2E-13 | Pass | |
+| E2E-11 | Pass | The ambiguous car has no geometric front/rear cue and arrives turned 180°. With a valid replay the VLM fixes the heading (`READY`); with an invalid answer, a zero cap or `--no-vlm` the run completes as `NEEDS_REVIEW`, and the verifier confirms the fallback heading really is wrong. Cassette answers are hand-written: no live adapter exists |
+| E2E-14 | Pass | 21 fixtures (5 kinds × 4 variants + doors); QM-1..QM-7 at 100% |
+| E2E-04..07, 15..17 (Tier B) | Not implemented | Blocked on T-301 (Unreal version, import path, export settings) |
+| E2E-18, E2E-19 (Tier C) | Not implemented | No demo project or add-on yet |
+
+Checks added beyond P1-P5 while implementing, because the original set could pass a wrong asset:
+
+* **Geometry against truth.** Every exported vertex must lie within 0.2% of the length of the fixture's
+  canonical vertices, and the reverse. Part names and pivots alone cannot see a 180° heading error on
+  a front/rear-symmetric asset; this check can.
+* **Motion, not settings.** For every moving part the verifier plays the clip, measures the bone's
+  rotation axis and angle, and checks that the part moved and every part the clip does not drive
+  stayed still.
+* **Rigid skinning on the re-imported file**, not just in the Blender scene.
+
+Ground-truth conventions: a part's region encloses the whole primitive it is built from; for fused
+variants the truth area includes the caps that close a separated part.
+
+Known limits of this suite: everything runs on procedural fixtures, so it shows the pipeline
+behaves as specified on assets that satisfy its geometric assumptions, not that it works on
+generated meshes (T-102, T-501). The Windows and macOS legs of CI are configured but have not run yet.

@@ -1,0 +1,10 @@
+{
+ "model": "hand-written-fixture",
+ "note": "Hand-written answers for tests (no live VLM adapter exists yet). Keyed by sha256(model id, prompt, rendered images); a change to the renderer, the prompt or the fixture geometry turns these into replay misses, which the E2E-11 test reports.",
+ "entries": {
+  "59a8e532c23fb0857d9a3d1edf296c8e751c9d94dad68d09cec213478015e756": {
+   "prompt": "The two images are silhouettes of one wheeled vehicle: first seen from its side, then from above. In both images the vehicle's length runs from left to right. Which end is the FRONT of the vehicle? Answer with JSON only: {\"front\": \"left\"} or {\"front\": \"right\"}.",
+   "response": "Sure! The front is on the right. {front: right"
+  }
+ }
+}

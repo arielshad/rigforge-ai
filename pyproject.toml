@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rigforge"
+version = "0.0.1"
+description = "Agentic rigging pipeline for AI-generated mechanical 3D assets (Blender side)"
+readme = "README.md"
+license = "MIT"
+requires-python = "==3.13.*"
+dependencies = [
+    "bpy==5.3.1",
+    "numpy>=2.0",
+    "jsonschema>=4.20",
+    "scipy>=1.13",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+rigforge = "rigforge.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["rigforge*"]
+
+[tool.setuptools.package-data]
+rigforge = ["schema/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "e2e: end-to-end scenario (docs/05-e2e-test-plan.md)",
+    "unreal: needs an Unreal Editor (Tier B); deselected unless --ue-root is given",
+    "slow: takes more than a few seconds",
+]
+addopts = "-ra -p no:logging"
+filterwarnings = [
+    # emitted inside Blender's bundled FBX add-on, not our code
+    "ignore:Setting the shape on a NumPy array:DeprecationWarning",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E741"]

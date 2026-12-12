@@ -186,18 +186,43 @@ rigforge-ai/
 +-- README.md                  <- This file
 +-- GRANT_APPLICATION.md       <- Full Epic MegaGrants application text
 +-- HANDOFF.md                 <- Complete project handoff document
-+-- MILESTONES.md              <- Detailed milestone breakdown
-+-- BUDGET.md                  <- Full budget breakdown
-+-- ARCHITECTURE.md            <- Technical architecture deep-dive
-+-- DEMO_SCRIPT.md             <- Demo video script (2-minute structure)
-+-- LICENSE                    <- MIT License
-+-- agents/                    <- Agent implementations (coming)
-+-- blender_addon/             <- Blender add-on source (coming)
-+-- unreal_plugin/             <- Unreal Engine plugin (coming)
-+-- validation/                <- Validation suite (coming)
-+-- assets/                    <- Sample and benchmark assets (coming)
-+-- docs/                      <- Documentation (coming)
++-- MILESTONES.md, BUDGET.md, ARCHITECTURE.md, DEMO_SCRIPT.md
++-- rigforge/                  <- Python package: runner, stages S0-S9, pure geometry, VLM interface, CLI
++-- tests/                     <- unit/, stage/ (gate mutations), e2e/ (Tier A), fixtures/ (generators), cassettes/
++-- docs/                      <- Engineering plan: research, spec, tasks, verification, E2E plan, DoD
++-- blender_addon/, unreal/    <- (not started: T-404, T-301 onward)
 ```
+
+---
+
+## Development
+
+Blender-side pipeline (S0-S9) and the Tier A end-to-end suite run headless with the `bpy` wheel
+(Python 3.13, about 430 MB):
+
+```bash
+python3.13 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+```
+
+Make a fixture and run the pipeline on it:
+
+```bash
+python -m tests.fixtures.generate /tmp/fx --kind car --variant fused
+rigforge run /tmp/fx/car_fused_s0/Car.glb --out /tmp/out --no-vlm
+```
+
+Outputs land in `--out`: `Car.fbx`, `Car.glb`, `Car_Collision.fbx`, `asset.json`, `report.json`,
+`report.md`, per-stage checkpoints. Exit code 0 = `READY`, 2 = `NEEDS_REVIEW`, 1 = `FAILED`.
+
+Tests (about 2 minutes):
+
+```bash
+pytest -m "not unreal"
+```
+
+Status and scope of what is implemented: [docs/05-e2e-test-plan.md section 8](docs/05-e2e-test-plan.md#8-implementation-status).
+The Unreal side (U1/U2, Tier B) is not implemented yet.
 
 ---
 

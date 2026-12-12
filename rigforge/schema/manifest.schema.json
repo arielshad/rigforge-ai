@@ -1,0 +1,220 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/arielshad/rigforge-ai/schema/manifest-0.1.json",
+  "title": "RigForge asset manifest (asset.json)",
+  "type": "object",
+  "required": ["schema_version", "asset", "source", "options", "stages", "status"],
+  "additionalProperties": false,
+  "$defs": {
+    "vec3": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+    "mat4": {"type": "array", "items": {"type": "array", "items": {"type": "number"}, "minItems": 4, "maxItems": 4}, "minItems": 4, "maxItems": 4},
+    "decided_by": {"enum": ["heuristic", "vlm", "user", "geometry"]},
+    "check": {
+      "type": "object",
+      "required": ["id", "status", "message"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string"},
+        "status": {"enum": ["PASS", "WARN", "FAIL"]},
+        "message": {"type": "string"},
+        "blocking": {"type": "boolean"}
+      }
+    },
+    "joint": {
+      "type": "object",
+      "required": ["type", "pivot", "axis", "limits"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {"enum": ["fixed", "revolute", "continuous", "prismatic"]},
+        "pivot": {"$ref": "#/$defs/vec3"},
+        "axis": {"$ref": "#/$defs/vec3"},
+        "limits": {"oneOf": [{"type": "null"}, {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}]},
+        "steer": {
+          "type": "object",
+          "required": ["axis", "limits"],
+          "additionalProperties": false,
+          "properties": {
+            "axis": {"$ref": "#/$defs/vec3"},
+            "limits": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}
+          }
+        }
+      }
+    },
+    "part": {
+      "type": "object",
+      "required": ["id", "object", "role", "name", "parent", "tier", "decided_by", "confidence", "faces", "bbox"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^p[0-9]+$"},
+        "object": {"type": "string"},
+        "role": {"enum": ["unassigned", "body", "wheel", "rotor", "turret", "barrel", "track", "door", "landing_gear", "hatch", "other"]},
+        "name": {"type": ["string", "null"]},
+        "parent": {"type": ["string", "null"]},
+        "tier": {"enum": [0, 1, 2]},
+        "decided_by": {"$ref": "#/$defs/decided_by"},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "faces": {"type": "integer", "minimum": 1},
+        "cap_faces": {"type": "integer", "minimum": 0},
+        "area": {"type": "number", "minimum": 0},
+        "bbox": {"type": "array", "items": {"$ref": "#/$defs/vec3"}, "minItems": 2, "maxItems": 2},
+        "moving": {"type": "boolean"},
+        "bone": {"type": ["string", "null"]},
+        "joint": {"$ref": "#/$defs/joint"},
+        "physics": {
+          "type": "object",
+          "required": ["shape", "mass_kg", "collision"],
+          "additionalProperties": false,
+          "properties": {
+            "shape": {"enum": ["sphere", "capsule", "convex"]},
+            "radius": {"type": "number"},
+            "width": {"type": "number"},
+            "length": {"type": "number"},
+            "mass_kg": {"type": "number", "minimum": 0},
+            "collision": {"type": "string", "pattern": "^UCX_.+_[0-9]{2}$"}
+          }
+        }
+      }
+    }
+  },
+  "properties": {
+    "schema_version": {"const": "0.1"},
+    "asset": {"type": "string", "pattern": "^[A-Z][A-Za-z0-9]*$"},
+    "source": {
+      "type": "object",
+      "required": ["path", "sha256", "format"],
+      "additionalProperties": false,
+      "properties": {
+        "path": {"type": "string"},
+        "sha256": {"type": "string"},
+        "format": {"type": "string"},
+        "tris": {"type": "integer", "minimum": 0},
+        "boundary_edges": {"type": "integer", "minimum": 0}
+      }
+    },
+    "options": {
+      "type": "object",
+      "required": ["family", "length_m", "seed", "vlm"],
+      "additionalProperties": false,
+      "properties": {
+        "family": {"type": ["string", "null"]},
+        "length_m": {"type": ["number", "null"]},
+        "seed": {"type": "integer"},
+        "vlm": {"type": "string"},
+        "vlm_cap": {"type": "integer", "minimum": 0},
+        "max_tris": {"type": "integer", "minimum": 1}
+      }
+    },
+    "family": {
+      "type": "object",
+      "required": ["value", "confidence", "decided_by"],
+      "additionalProperties": false,
+      "properties": {
+        "value": {"enum": ["wheeled", "rotor", "tracked", "unknown"]},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "decided_by": {"$ref": "#/$defs/decided_by"},
+        "features": {"type": "object"}
+      }
+    },
+    "frame": {
+      "type": "object",
+      "required": ["matrix", "length_m", "scale_source", "heading"],
+      "additionalProperties": false,
+      "properties": {
+        "matrix": {"$ref": "#/$defs/mat4"},
+        "length_m": {"type": "number", "exclusiveMinimum": 0},
+        "scale_source": {"enum": ["input", "prior", "user"]},
+        "heading": {
+          "type": "object",
+          "required": ["decided_by", "confidence"],
+          "additionalProperties": false,
+          "properties": {
+            "decided_by": {"$ref": "#/$defs/decided_by"},
+            "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+            "cue": {"type": "number"}
+          }
+        },
+        "symmetry_error": {"type": "number"}
+      }
+    },
+    "parts": {"type": "array", "items": {"$ref": "#/$defs/part"}},
+    "merged_into_body": {"type": "array", "items": {"type": "string"}},
+    "rig": {
+      "type": "object",
+      "required": ["armature", "bones"],
+      "additionalProperties": false,
+      "properties": {
+        "armature": {"type": "string"},
+        "bones": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "parent", "part", "head", "tail"],
+            "additionalProperties": false,
+            "properties": {
+              "name": {"type": "string"},
+              "parent": {"type": ["string", "null"]},
+              "part": {"type": ["string", "null"]},
+              "head": {"$ref": "#/$defs/vec3"},
+              "tail": {"$ref": "#/$defs/vec3"}
+            }
+          }
+        }
+      }
+    },
+    "clips": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "frames", "loop"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {"type": "string"},
+          "frames": {"type": "array", "items": {"type": "integer"}, "minItems": 2, "maxItems": 2},
+          "loop": {"type": "boolean"},
+          "bones": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "exports": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "fbx": {"type": "string"},
+        "glb": {"type": "string"},
+        "collision_fbx": {"type": "string"},
+        "settings": {"type": "object"}
+      }
+    },
+    "stages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "status", "attempts", "seconds", "vlm_calls", "checks"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "pattern": "^S[0-9]$"},
+          "name": {"type": "string"},
+          "status": {"enum": ["PASS", "WARN", "FAIL", "ERROR", "STOPPED"]},
+          "attempts": {"type": "integer", "minimum": 1},
+          "seconds": {"type": "number", "minimum": 0},
+          "vlm_calls": {"type": "integer", "minimum": 0},
+          "strategy": {"type": "string"},
+          "checks": {"type": "array", "items": {"$ref": "#/$defs/check"}},
+          "retries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["strategy", "failed_checks"],
+              "additionalProperties": false,
+              "properties": {
+                "strategy": {"type": "string"},
+                "failed_checks": {"type": "array", "items": {"$ref": "#/$defs/check"}}
+              }
+            }
+          }
+        }
+      }
+    },
+    "status": {"enum": ["RUNNING", "READY", "NEEDS_REVIEW", "FAILED", "INCOMPLETE"]}
+  }
+}

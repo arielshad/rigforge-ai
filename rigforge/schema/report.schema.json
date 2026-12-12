@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/arielshad/rigforge-ai/schema/report-0.1.json",
+  "title": "RigForge readiness report (report.json)",
+  "type": "object",
+  "required": ["schema_version", "asset", "input", "status", "exit_code", "score", "versions", "stages", "checks", "decisions", "vlm", "failed_gate", "error", "message"],
+  "additionalProperties": false,
+  "$defs": {
+    "check": {
+      "type": "object",
+      "required": ["stage", "gate", "id", "status", "message"],
+      "additionalProperties": false,
+      "properties": {
+        "stage": {"type": "string"},
+        "gate": {"type": "string"},
+        "id": {"type": "string"},
+        "status": {"enum": ["PASS", "WARN", "FAIL"]},
+        "message": {"type": "string"},
+        "blocking": {"type": "boolean"}
+      }
+    }
+  },
+  "properties": {
+    "schema_version": {"const": "0.1"},
+    "asset": {"type": ["string", "null"]},
+    "input": {"type": "string"},
+    "status": {"enum": ["READY", "NEEDS_REVIEW", "FAILED", "INCOMPLETE"]},
+    "exit_code": {"enum": [0, 1, 2]},
+    "score": {"type": "integer", "minimum": 0, "maximum": 100},
+    "message": {"type": "string"},
+    "versions": {"type": "object"},
+    "stages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "status", "attempts", "seconds"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string"},
+          "name": {"type": "string"},
+          "status": {"type": "string"},
+          "attempts": {"type": "integer"},
+          "seconds": {"type": "number"},
+          "strategy": {"type": "string"}
+        }
+      }
+    },
+    "checks": {"type": "array", "items": {"$ref": "#/$defs/check"}},
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["what", "value", "decided_by", "confidence"],
+        "additionalProperties": false,
+        "properties": {
+          "what": {"type": "string"},
+          "value": {},
+          "decided_by": {"type": "string"},
+          "confidence": {"type": ["number", "null"]},
+          "tier": {"type": ["integer", "null"]}
+        }
+      }
+    },
+    "merged_into_body": {"type": "array", "items": {"type": "string"}},
+    "vlm": {
+      "type": "object",
+      "required": ["mode", "calls", "cap", "cap_reached", "failures"],
+      "additionalProperties": false,
+      "properties": {
+        "mode": {"type": "string"},
+        "model": {"type": ["string", "null"]},
+        "calls": {"type": "integer", "minimum": 0},
+        "cap": {"type": "integer", "minimum": 0},
+        "cap_reached": {"type": "boolean"},
+        "failures": {"type": "array", "items": {"type": "string"}},
+        "misses": {"type": "array", "items": {"type": "object"}}
+      }
+    },
+    "outputs": {"type": "object"},
+    "failed_gate": {"type": ["string", "null"]},
+    "error": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "required": ["stage", "type", "message", "traceback"],
+          "additionalProperties": false,
+          "properties": {
+            "stage": {"type": ["string", "null"]},
+            "type": {"type": "string"},
+            "message": {"type": "string"},
+            "traceback": {"type": "string"}
+          }
+        }
+      ]
+    }
+  }
+}

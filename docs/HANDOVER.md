@@ -117,3 +117,23 @@ It prints a `RESULT` JSON block and writes `car.fbx` and `car.glb` in the curren
 | How it is tested | [04-verification-plan.md](./04-verification-plan.md), [05-e2e-test-plan.md](./05-e2e-test-plan.md) |
 | When it is finished | [06-definition-of-done.md](./06-definition-of-done.md) |
 | Grant text, budget, demo script | repository root |
+
+---
+
+## 10. Update, 12 December 2026: Tier A implemented
+
+A second session implemented the Blender side of the pipeline and the Tier A end-to-end suite.
+Details: [05-e2e-test-plan.md section 8](./05-e2e-test-plan.md#8-implementation-status) and the
+status table in [03-task-plan.md](./03-task-plan.md).
+
+* `rigforge` package: runner (checkpoints, resume, retries, fault capture, JSON-lines log), stages
+  S0-S9 with gates G0-G9, Tier 0 and Tier 1 segmentation, report and manifest schemas, VLM interface
+  (null and replay), CLI `run` / `eval`.
+* 71 tests: 27 unit, 11 gate mutations, 33 Tier A end-to-end. About 2 minutes on 4 CPU cores.
+* Decisions taken while building, recorded in the spec: left = +X in the canonical frame (the
+  research spike labelled -X as left, which is wrong for an asset facing -Y); `INCOMPLETE` status
+  for `--to-stage` runs; exit code 64 for usage errors (argparse's default 2 collides with
+  `NEEDS_REVIEW`); a G5 axis check; hulls built with Qhull (SciPy) because bmesh's hull left
+  concavities of about 4e-4 of the length.
+* Still open: everything in Unreal (start with T-301), real generated assets (T-102), the add-on,
+  a live VLM adapter, Tier 2 segmentation.
