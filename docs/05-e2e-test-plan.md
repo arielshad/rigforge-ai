@@ -126,8 +126,12 @@ S1 is the class the whole plan is organised to prevent: a false `READY` is worse
 
 ## 8. Implementation status
 
-**Date:** 12 December 2026. Tier A is implemented and passes on Linux (`bpy` 5.3.1, Python 3.13).
-Tier B and Tier C are not implemented.
+**Date:** 15 December 2026. Tier A and E2E-19 are implemented and pass on Linux, Windows and macOS
+(GitHub CI, `bpy` 5.3.1, Python 3.13). Tier B and E2E-18 are not implemented.
+
+Evidence: `python tools/build_evidence.py --out evidence` reruns everything and writes a browsable
+site (3D viewer of every gallery asset as delivered and as rigged, the verifier's checks, test results,
+metrics and refused inputs). `rigforge view <out>` writes the same 3D report for any single run.
 
 | Piece | Location |
 |---|---|
@@ -151,7 +155,8 @@ Tier B and Tier C are not implemented.
 | E2E-11 | Pass | The ambiguous car has no geometric front/rear cue and arrives turned 180°. With a valid replay the VLM fixes the heading (`READY`); with an invalid answer, a zero cap or `--no-vlm` the run completes as `NEEDS_REVIEW`, and the verifier confirms the fallback heading really is wrong. Cassette answers are hand-written: no live adapter exists |
 | E2E-14 | Pass | 21 fixtures (5 kinds × 4 variants + doors); QM-1..QM-7 at 100% |
 | E2E-04..07, 15..17 (Tier B) | Not implemented | Blocked on T-301 (Unreal version, import path, export settings) |
-| E2E-18, E2E-19 (Tier C) | Not implemented | No demo project or add-on yet |
+| E2E-19 | Pass | `tests/e2e/test_addon.py`: the add-on zip is installed and enabled into an isolated Blender user directory and driven through its operators headless; same `asset.json` as the CLI, result imported into the scene, selection and single-stage paths work. Clicking its panel in a real Blender window is still a manual (L6) check |
+| E2E-18 (Tier C) | Not implemented | Needs the Unreal demo project |
 
 Checks added beyond P1-P5 while implementing, because the original set could pass a wrong asset:
 
@@ -168,4 +173,4 @@ variants the truth area includes the caps that close a separated part.
 
 Known limits of this suite: everything runs on procedural fixtures, so it shows the pipeline
 behaves as specified on assets that satisfy its geometric assumptions, not that it works on
-generated meshes (T-102, T-501). The Windows and macOS legs of CI are configured but have not run yet.
+generated meshes (T-102, T-501). CI has run once on all three operating systems, green.

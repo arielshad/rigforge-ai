@@ -5,7 +5,7 @@
 Sizes: **S** <= 1 day, **M** 2-4 days, **L** 1-2 weeks (one engineer). Every task is finished only
 when it meets the task-level [Definition of Done](./06-definition-of-done.md#1-task).
 
-## Status (12 December 2026)
+## Status (15 December 2026)
 
 Implemented on branch `claude/serene-ride-4883au`, for the procedural fixtures only. Real-asset work
 (T-102 onward) and everything in Unreal have not started.
@@ -13,7 +13,7 @@ Implemented on branch `claude/serene-ride-4883au`, for the procedural fixtures o
 | Task | State |
 |---|---|
 | T-001, T-003, T-004, T-005, T-006, T-007, T-008 | Done. T-007 has no live provider adapter (replay and null only) |
-| T-002 | Workflow written (`.github/workflows/ci.yml`), not yet observed green on GitHub |
+| T-002 | Done: green on Linux, Windows and macOS |
 | T-101, T-103-T-111 | Done for fixtures; S1 is heuristic-only (no VLM classification) |
 | T-201-T-203 | Done for fixtures: Tier 1 detectors for wheels, rotors, tracks/turret/barrel; cut and cap |
 | T-204, T-205 | Not started |
@@ -21,7 +21,8 @@ Implemented on branch `claude/serene-ride-4883au`, for the procedural fixtures o
 | T-403 | Doors only (joined); no landing gear or hatch |
 | T-502 | Partial: `rigforge eval` computes QM-1..QM-7; no per-role tables or intervals |
 | T-504 | E2E-08..E2E-11 and E2E-13 pass |
-| T-102, T-301-T-308, T-404, T-501, T-503, T-505-T-507 | Not started |
+| T-404 | Done: `blender_addon/` (zip via `tools/build_addon.py`), runs the CLI in a subprocess; E2E-19 passes |
+| T-102, T-301-T-308, T-501, T-503, T-505-T-507 | Not started |
 
 ## Ordering principle
 

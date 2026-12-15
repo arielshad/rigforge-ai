@@ -190,7 +190,9 @@ rigforge-ai/
 +-- rigforge/                  <- Python package: runner, stages S0-S9, pure geometry, VLM interface, CLI
 +-- tests/                     <- unit/, stage/ (gate mutations), e2e/ (Tier A), fixtures/ (generators), cassettes/
 +-- docs/                      <- Engineering plan: research, spec, tasks, verification, E2E plan, DoD
-+-- blender_addon/, unreal/    <- (not started: T-404, T-301 onward)
++-- blender_addon/             <- Blender add-on (sidebar > RigForge); zip with tools/build_addon.py
++-- tools/                     <- build_evidence.py (end-to-end evidence site), build_addon.py
++-- unreal/                    <- (not started: T-301 onward)
 ```
 
 ---
@@ -214,6 +216,21 @@ rigforge run /tmp/fx/car_fused_s0/Car.glb --out /tmp/out --no-vlm
 
 Outputs land in `--out`: `Car.fbx`, `Car.glb`, `Car_Collision.fbx`, `asset.json`, `report.json`,
 `report.md`, per-stage checkpoints. Exit code 0 = `READY`, 2 = `NEEDS_REVIEW`, 1 = `FAILED`.
+
+Look at the result in 3D (one offline HTML file: parts by role, pivots, clips, the report):
+
+```bash
+rigforge view /tmp/out
+```
+
+Blender add-on: `python tools/build_addon.py`, then Preferences > Add-ons > Install from Disk with
+`dist/rigforge_addon-0.0.1.zip`, and set the add-on's command to your `rigforge` executable.
+
+Evidence that it all works end to end (reruns every test, asset and metric; serve the folder to view):
+
+```bash
+python tools/build_evidence.py --out evidence && python -m http.server -d evidence
+```
 
 Tests (about 2 minutes):
 

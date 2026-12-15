@@ -6,3 +6,5 @@ __pycache__/
 /out/
 /build/
 *.blend1
+/evidence/
+/dist/

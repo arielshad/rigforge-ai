@@ -26,7 +26,7 @@ rigforge = "rigforge.cli:main"
 include = ["rigforge*"]
 
 [tool.setuptools.package-data]
-rigforge = ["schema/*.json"]
+rigforge = ["schema/*.json", "viewer/*.html", "viewer/*.js", "viewer/vendor/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

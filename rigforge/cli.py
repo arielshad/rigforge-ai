@@ -1,4 +1,4 @@
-"""Command line: ``rigforge run`` and ``rigforge eval`` (FR-40, FR-47).
+"""Command line: ``rigforge run``, ``rigforge view`` and ``rigforge eval`` (FR-40, FR-47).
 
 Exit codes: 0 READY (or INCOMPLETE with --to-stage), 1 FAILED, 2 NEEDS_REVIEW, 64 usage error.
 """
@@ -41,6 +41,10 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--max-tris", type=int, default=1_000_000)
     r.add_argument("-q", "--quiet", action="store_true")
 
+    v = sub.add_parser("view", help="write an interactive 3D HTML report of a finished run (works offline)")
+    v.add_argument("out", type=Path, help="a run's --out directory")
+    v.add_argument("--html", type=Path, help="where to write it (default: <out>/viewer.html)")
+
     e = sub.add_parser("eval", help="run on every case in a directory and score against ground truth")
     e.add_argument("cases", type=Path, help="directory of cases: <case>/truth.json + one input file")
     e.add_argument("--out", type=Path, required=True)
@@ -78,6 +82,14 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         print(f"{rep['status']}: {rep['message']}  (report: {args.out / 'report.md'})")
         return rep["exit_code"]
+    if args.cmd == "view":
+        from rigforge import viewer
+
+        if not (args.out / "report.json").is_file():
+            print(f"rigforge: error: {args.out} has no report.json (run the pipeline first)", file=sys.stderr)
+            return 1
+        print(viewer.view(args.out, args.html))
+        return 0
     if args.cmd == "eval":
         from rigforge import evaluate
 

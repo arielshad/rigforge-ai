@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<meta name="claude:search" content="Evidence that the RigForge pipeline works end to end: an interactive 3D viewer shows each test asset as delivered and after the pipeline split, named, rigged and animated it, with the stage-by-stage report and the independent verifier's checks. Below are the end-to-end test results, metric tables and rejected bad inputs. Dark navy studio look, like a CI dashboard combined with a model viewer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;800&family=Red+Hat+Text:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1433;--panel:#121d47;--line:#24306a;--ink:#eef1ff;--mute:#a9b3dc;--blue:#3b4fd8;--teal:#4fc1c6;--yel:#f7e463;--red:#e8452c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.05;margin:0}
+h1{font-weight:800;font-size:clamp(30px,4.4vw,50px);max-width:22ch}
+h2{font-weight:800;font-size:clamp(24px,3vw,34px);margin-bottom:14px}
+h3{font-weight:500;font-size:20px}
+p{margin:.4em 0;max-width:70ch}
+a{color:var(--teal)}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{color:var(--mute);margin-top:12px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;margin-top:26px;border-top:1px solid var(--line)}
+.figs div{padding:14px 18px 6px 0}
+.figs b{display:block;font:800 clamp(30px,4vw,44px)/1 "Red Hat Display",sans-serif;color:var(--teal)}
+.figs span{color:var(--mute);font-size:14px}
+#view{background:#08102a;border-block:1px solid var(--line)}
+.vgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,330px);gap:22px;max-width:1240px;margin:0 auto}
+.cases{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;margin-bottom:12px;scroll-snap-type:x mandatory}
+.cases button{flex:none;scroll-snap-align:start}
+button{font:600 15px "Red Hat Text",sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:22px;min-height:40px;padding:0 16px;cursor:pointer}
+button:hover{border-color:var(--blue)}
+button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+button[aria-pressed=true]{background:var(--blue);border-color:var(--blue)}
+.stage{position:relative;aspect-ratio:16/10;min-height:340px;max-height:72vh;border-radius:14px;overflow:hidden;background:radial-gradient(120% 90% at 50% 10%,#1b2a6b,#0b1433 70%)}
+.stage .msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);text-align:center;padding:20px}
+.tip{position:absolute;pointer-events:none;background:#fff;color:#0b1433;border-radius:8px;padding:6px 10px;font-size:14px;line-height:1.35;display:none;max-width:260px}
+.dims{position:absolute;left:14px;bottom:12px;font-size:14px;color:var(--mute);background:rgba(8,16,42,.7);border-radius:8px;padding:4px 10px}
+.hint{color:var(--mute);font-size:14px;margin:0 0 10px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 0}
+.bar .sep{flex:1}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.seg button{border:0;border-radius:0}
+.side h3{margin-bottom:6px}
+.note{color:var(--mute);font-size:15px}
+.pill{display:inline-block;border-radius:14px;padding:2px 12px;font-weight:600;font-size:14px;color:#0b1433;background:var(--teal)}
+.pill.NEEDS_REVIEW{background:var(--yel)}.pill.FAILED{background:var(--red);color:#fff}
+.stages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:14px 0}
+.stages div{background:var(--panel);border-radius:6px;padding:6px 4px;text-align:center;font-size:13px;border-bottom:3px solid var(--teal)}
+.stages div.r{border-bottom-color:var(--yel)}.stages div.WARN{border-bottom-color:var(--yel)}.stages div.FAIL,.stages div.ERROR{border-bottom-color:var(--red)}
+.stages small{display:block;color:var(--mute);font-size:13px}
+ul.parts{list-style:none;margin:0;padding:0;font-size:15px}
+ul.parts li{display:flex;gap:8px;align-items:baseline;padding:3px 0;border-bottom:1px solid var(--line)}
+ul.parts i{width:12px;height:12px;border-radius:3px;flex:none;transform:translateY(1px)}
+ul.parts em{color:var(--mute);font-style:normal;margin-left:auto;font-size:13px;text-align:right}
+.checks{margin-top:14px;font-size:14px}
+.checks div{display:flex;gap:8px;padding:3px 0}
+.checks b{color:var(--teal);flex:none}.checks b.no{color:var(--red)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:14px}
+td.ok{color:var(--teal);font-weight:600}td.bad{color:var(--red);font-weight:600}
+.scroll{overflow-x:auto}
+.qm{display:grid;gap:8px;margin-bottom:20px}
+.qm div{display:grid;grid-template-columns:5.5em minmax(0,1fr) 4em;gap:10px;align-items:center}
+.qm span{height:14px;border-radius:7px;background:var(--panel);overflow:hidden}
+.qm span i{display:block;height:100%;background:var(--teal)}
+.gaps li{margin:6px 0}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:860px){.vgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1 id="h1">Loading the evidence…</h1>
+  <p class="lede" id="lede"></p>
+  <div class="figs" id="figs"></div>
+</div></header>
+
+<section id="view" class="band">
+  <div class="vgrid">
+    <div>
+      <div class="cases" id="cases" role="toolbar" aria-label="Test assets"></div>
+      <p class="hint">Drag to orbit, scroll to zoom, hover a part for its role. Arrow keys switch assets.</p>
+      <div class="stage" id="stage"><div class="msg" id="msg">Loading the 3D viewer…</div><div class="tip" id="tip"></div><div class="dims" id="dims"></div></div>
+      <div class="bar">
+        <div class="seg" role="group" aria-label="What to show">
+          <button id="m-input" aria-pressed="false">As delivered</button>
+          <button id="m-output" aria-pressed="true">RigForge output</button>
+        </div>
+        <span class="sep"></span>
+        <button id="pv" aria-pressed="true">Pivots</button>
+      </div>
+      <div class="bar" id="clips" aria-label="Animation clips"></div>
+    </div>
+    <aside class="side" id="side"></aside>
+  </div>
+</section>
+
+<section class="band" id="scen" hidden><div class="wrap">
+  <h2>End-to-end scenarios</h2>
+  <p class="note" id="scen-note"></p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Scenario</th><th>What it proves</th><th>Result</th><th>Time</th></tr></thead><tbody id="scen-rows"></tbody></table></div>
+</div></section>
+
+<section class="band" id="eval" hidden><div class="wrap">
+  <h2 id="eval-h"></h2>
+  <p class="note">Measured by <code>rigforge eval</code> against exact ground truth. QM-3 to QM-6 count moving parts.</p>
+  <div class="qm" id="qm"></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Fixture</th><th>Status</th><th>Family</th><th>Pivots</th><th>Names</th><th>Length</th></tr></thead><tbody id="eval-rows"></tbody></table></div>
+</div></section>
+
+<section class="band" id="neg" hidden><div class="wrap">
+  <h2>Bad inputs are refused, never passed</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>Input</th><th>Expected</th><th>Got</th><th>Message in the report</th></tr></thead><tbody id="neg-rows"></tbody></table></div>
+</div></section>
+
+<section class="band" id="gaps" hidden><div class="wrap">
+  <h2>Not shown here, because it is not built yet</h2>
+  <ul class="gaps" id="gap-list"></ul>
+</div></section>
+
+<footer class="band"><div class="wrap" id="foot"></div></footer>
+
+<script id="rf-data" type="application/json">__DATA__</script>
+__LIBS__
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const hex = (n) => '#' + n.toString(16).padStart(6, '0');
+  const b64 = (s) => { const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; };
+  let D = null, V = null, cur = null;
+
+  async function data() {
+    const inline = $('rf-data').textContent.trim();
+    if (inline && inline[0] === '{') return JSON.parse(inline);
+    const r = await fetch('data/evidence.json');
+    return r.json();
+  }
+
+  function header() {
+    $('h1').textContent = D.meta.finding;
+    $('lede').textContent = D.meta.lede;
+    $('figs').innerHTML = (D.figures || []).map((f) => `<div><b>${esc(f.value)}</b><span>${esc(f.label)}</span></div>`).join('');
+    document.title = D.meta.title;
+  }
+
+  function side(c) {
+    const RC = window.RigViewer ? window.RigViewer.ROLE_COLORS : {};
+    const st = (c.stages || []).map((s) => `<div class="${esc(s.status)} ${s.attempts > 1 ? 'r' : ''}"><b>${esc(s.id)}</b><small>${esc(s.attempts > 1 ? 'retry ' + (s.strategy || '') : s.name)}</small></div>`).join('');
+    const parts = (c.parts || []).map((p) => `<li><i style="background:${hex(RC[p.role] || 0xb0b0b0)}"></i>${esc(p.name)}<em>${esc(p.role)}${p.tier ? ' · tier ' + esc(p.tier) : ''}${p.joint ? ' · ' + esc(p.joint.type) : ''}</em></li>`).join('');
+    const v = c.verdict;
+    const checks = v ? `<div class="checks"><h3>Independent verifier: ${esc(v.passed)} of ${esc(v.total)} checks pass</h3>${(v.highlights || []).map((h) => `<div><b class="${h.ok ? '' : 'no'}">${h.ok ? 'pass' : 'fail'}</b><span>${esc(h.label)}: ${esc(h.detail)}</span></div>`).join('')}</div>` : '';
+    $('side').innerHTML = `<h3>${esc(c.title)}</h3><p class="note">${esc(c.note)}</p>
+      <p><span class="pill ${esc(c.status)}">${esc(c.status)}</span> exit code ${esc(c.exit_code)} · score ${esc(c.score)}/100</p>
+      <div class="stages">${st}</div>
+      <ul class="parts">${parts}</ul>${checks}`;
+  }
+
+  function clips(c) {
+    $('clips').innerHTML = (c.clips || []).map((k) => `<button data-clip="${esc(k.name)}" aria-pressed="false">${esc(k.name.replace(/_/g, ' '))}</button>`).join('')
+      + (c.clips && c.clips.length ? '<button data-clip="" aria-pressed="true">Rest pose</button>' : '');
+  }
+
+  function setPressed(sel, el) { document.querySelectorAll(sel).forEach((b) => b.setAttribute('aria-pressed', b === el ? 'true' : 'false')); }
+
+  async function pick(i) {
+    cur = D.cases[i];
+    setPressed('#cases button', $('cases').children[i]);
+    side(cur); clips(cur);
+    if (!V) return;
+    $('msg').style.display = 'grid'; $('msg').textContent = 'Loading ' + cur.title + '…';
+    const src = (s) => (s && s.startsWith('data:') ? b64(s.slice(s.indexOf(',') + 1)) : s);
+    try {
+      await V.show({ input: src(cur.input), output: src(cur.output), parts: cur.parts, clips: cur.clips, mode: 'output' });
+      $('msg').style.display = 'none';
+    } catch (e) { $('msg').textContent = 'Could not load this asset: ' + e.message; }
+    modeButtons(V.mode);
+    const first = (cur.clips || [])[0];
+    if (first) { V.play(first.name); setPressed('#clips button', document.querySelector(`#clips button[data-clip="${CSS.escape(first.name)}"]`)); }
+    try { history.replaceState(null, '', '#' + cur.id); } catch (e) { /* sandboxed */ }
+  }
+
+  function modeButtons(m) { $('m-input').setAttribute('aria-pressed', m === 'input'); $('m-output').setAttribute('aria-pressed', m === 'output'); }
+
+  function tables() {
+    if (D.scenarios && D.scenarios.length) {
+      $('scen').hidden = false;
+      $('scen-note').textContent = D.meta.scenario_note || '';
+      $('scen-rows').innerHTML = D.scenarios.map((s) => `<tr><td><b>${esc(s.id)}</b><br><span class="note">${esc(s.name)}</span></td><td>${esc(s.proves)}</td><td class="${s.outcome === 'passed' ? 'ok' : 'bad'}">${esc(s.outcome)}</td><td>${esc(s.seconds.toFixed(1))} s</td></tr>`).join('');
+    }
+    if (D.eval) {
+      $('eval').hidden = false;
+      $('eval-h').textContent = D.eval.title;
+      $('qm').innerHTML = D.eval.metrics.map((m) => `<div><b>${esc(m.id)}</b><span title="${esc(m.label)}"><i style="width:${(m.value * 100).toFixed(0)}%"></i></span><b>${(m.value * 100).toFixed(0)}%</b></div>`).join('');
+      $('eval-rows').innerHTML = D.eval.rows.map((r) => `<tr><td>${esc(r.case)}</td><td>${esc(r.status)}</td><td>${esc(r.family)}</td><td>${esc(r.pivots)}</td><td>${esc(r.names)}</td><td class="${r.length ? 'ok' : 'bad'}">${r.length ? 'ok' : 'off'}</td></tr>`).join('');
+    }
+    if (D.negatives && D.negatives.length) {
+      $('neg').hidden = false;
+      $('neg-rows').innerHTML = D.negatives.map((n) => `<tr><td><b>${esc(n.name)}</b><br><span class="note">${esc(n.file)}</span></td><td>${esc(n.expected)}</td><td class="${n.ok ? 'ok' : 'bad'}">${esc(n.got)}</td><td>${esc(n.message)}</td></tr>`).join('');
+    }
+    if (D.gaps && D.gaps.length) { $('gaps').hidden = false; $('gap-list').innerHTML = D.gaps.map((g) => `<li>${esc(g)}</li>`).join(''); }
+    $('foot').innerHTML = (D.meta.provenance || []).map((p) => `<p>${p.url ? `<a href="${esc(p.url)}">${esc(p.text)}</a>` : esc(p.text)}</p>`).join('');
+  }
+
+  async function start() {
+    try { D = await data(); } catch (e) { $('h1').textContent = 'Could not read the evidence data'; return; }
+    header(); tables();
+    $('cases').innerHTML = D.cases.map((c, i) => `<button data-i="${i}" aria-pressed="false">${esc(c.short || c.title)}</button>`).join('');
+    if (D.cases.length < 2) $('cases').hidden = true;
+    const tip = $('tip');
+    if (window.THREE && window.RigViewer) {
+      try {
+        V = window.RigViewer($('stage'), { onFrame: (d) => {
+          const f = (x) => x.toFixed(x < 10 ? 2 : 1);
+          $('dims').textContent = V && V.mode === 'input'
+            ? `As delivered: bounding box ${f(d.length)} × ${f(d.width)} × ${f(d.height)} file units`
+            : `Output: ${f(d.length)} m long × ${f(d.width)} m wide × ${f(d.height)} m high`;
+        }, onHover: (p, e) => {
+          if (!p) { tip.style.display = 'none'; return; }
+          const b = $('stage').getBoundingClientRect();
+          tip.innerHTML = `<b>${esc(p.name)}</b><br>${esc(p.role)}${p.joint ? ' · ' + esc(p.joint.type) + ' joint' : ' · fixed'}${p.tier ? '<br>segmented by tier ' + esc(p.tier) : ''}`;
+          tip.style.left = Math.min(e.clientX - b.left + 14, b.width - 200) + 'px';
+          tip.style.top = (e.clientY - b.top + 14) + 'px';
+          tip.style.display = 'block';
+        } });
+      } catch (e) { $('msg').textContent = 'WebGL is not available in this browser: ' + e.message; }
+    } else { $('msg').textContent = 'The 3D library did not load; the reports below still apply.'; }
+    $('cases').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) pick(+b.dataset.i); });
+    $('clips').addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b || !V) return;
+      setPressed('#clips button', b);
+      if (b.dataset.clip) V.play(b.dataset.clip); else V.stop();
+    });
+    $('m-input').addEventListener('click', () => { if (V) { modeButtons(V.setMode('input', true)); setPressed('#clips button', null); } });
+    $('m-output').addEventListener('click', () => { if (V) modeButtons(V.setMode('output', true)); });
+    $('pv').addEventListener('click', () => { const on = $('pv').getAttribute('aria-pressed') !== 'true'; $('pv').setAttribute('aria-pressed', on); if (V) V.setPivots(on); });
+    document.addEventListener('keydown', (e) => {
+      if (!cur || D.cases.length < 2 || !['ArrowLeft', 'ArrowRight'].includes(e.key) || e.target.closest('input')) return;
+      const i = (D.cases.indexOf(cur) + (e.key === 'ArrowRight' ? 1 : D.cases.length - 1)) % D.cases.length;
+      pick(i); $('cases').children[i].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    });
+    const h = location.hash.slice(1);
+    const at = Math.max(0, D.cases.findIndex((c) => c.id === h));
+    pick(at);
+  }
+  start();
+}
+</script>
+</body>
+</html>
