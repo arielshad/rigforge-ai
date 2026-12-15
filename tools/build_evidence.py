@@ -235,6 +235,22 @@ def run_negatives(work: Path) -> list[dict]:
     return rows
 
 
+def embed_models(out: Path) -> None:
+    """Move every GLB into data/evidence.json as a data: URI (for hosts that do not serve .glb)."""
+    path = out / "data" / "evidence.json"
+    doc = json.loads(path.read_text())
+    for c in doc["cases"]:
+        for k in ("input", "output"):
+            if c.get(k) and not c[k].startswith("data:"):
+                f = out / c[k]
+                c[k] = viewer.data_uri(f)
+                f.unlink()
+    path.write_text(json.dumps(doc, separators=(",", ":")))
+    for d in (out / "data").iterdir():
+        if d.is_dir() and not any(d.iterdir()):
+            d.rmdir()
+
+
 def git(*a):
     return sh(["git", *a]).stdout.strip()
 
@@ -245,6 +261,8 @@ def main(argv=None):
     ap.add_argument("--work", type=Path, default=None, help="scratch directory (default: a temp dir)")
     ap.add_argument("--ci-url", default=None, help="link to the CI run for this commit")
     ap.add_argument("--ci-status", default=None, help="e.g. 'passed on Linux, Windows and macOS'")
+    ap.add_argument("--embed-models", action="store_true",
+                    help="put the GLB models into data/evidence.json (for hosts that do not serve .glb files)")
     a = ap.parse_args(argv)
     work = a.work or Path(tempfile.mkdtemp(prefix="rf-evidence-"))
     work.mkdir(parents=True, exist_ok=True)
@@ -319,6 +337,8 @@ def main(argv=None):
     (out / "index.html").write_text(viewer.render(doc, inline_libs=False, lib_prefix="lib/", embed=False))
     viewer.write_libs(out / "lib")
     (out / "junit.xml").write_text((work / "junit.xml").read_text())
+    if a.embed_models:
+        embed_models(out)
     print(f"\n{finding}\nwrote {out}", flush=True)
     return 0 if tests["returncode"] == 0 and all(c["verdict"]["ok"] or c["id"] == "amb-novlm" for c in gallery) else 1
 
