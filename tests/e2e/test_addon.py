@@ -33,7 +33,7 @@ def test_e2e_19_addon_matches_cli(fixtures, tmp_path):
 
     zip_path = build(tmp_path / "dist")
     env = dict(os.environ, BLENDER_USER_SCRIPTS=str(tmp_path / "user"), BLENDER_USER_CONFIG=str(tmp_path / "cfg"))
-    cmd = f"{sys.executable} -m rigforge.cli"
+    cmd = f'"{sys.executable}" -m rigforge.cli'  # quoted, as a user would for a path with spaces
     p = subprocess.run([sys.executable, str(ROOT / "tests/e2e/addon_driver.py"), str(zip_path), str(glb),
                         str(tmp_path / "addon_file"), str(tmp_path / "addon_sel"), cmd],
                        capture_output=True, text=True, env=env, cwd=ROOT, timeout=600)

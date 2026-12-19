@@ -40,11 +40,26 @@ def prefs(context):
     return a.preferences if a else None
 
 
+def split_command(cmd: str, windows: bool | None = None) -> list[str]:
+    """Split the configured command into arguments.
+
+    A bare path to an existing file is one argument, spaces and all. On Windows, POSIX splitting
+    would eat the backslashes of ``C:\\venv\\Scripts\\rigforge.exe``, so quotes are honoured but
+    backslashes are kept.
+    """
+    cmd = cmd.strip()
+    if Path(cmd.strip('"')).is_file():
+        return [cmd.strip('"')]
+    if windows if windows is not None else os.name == "nt":
+        return [a[1:-1] if len(a) > 1 and a[0] == a[-1] == '"' else a for a in shlex.split(cmd, posix=False)]
+    return shlex.split(cmd)
+
+
 def command(context) -> list[str]:
     p = prefs(context)
     cmd = (p.command if p else "").strip() or os.environ.get("RIGFORGE_COMMAND", "")
     if cmd:
-        return shlex.split(cmd)
+        return split_command(cmd)
     found = shutil.which("rigforge")
     if not found:
         raise RuntimeError("rigforge command not found: set it in Preferences > Add-ons > RigForge")
